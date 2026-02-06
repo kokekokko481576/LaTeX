@@ -1,0 +1,170 @@
+%==============================================================================
+% LaTeXの処理に関するおまじない (マジックコメント)
+%==============================================================================
+% !TEX encoding = UTF-8
+%==============================================================================
+% ドキュメントクラス
+%==============================================================================
+\documentclass[11pt]{ltjsarticle}
+
+%==============================================================================
+%【必須級】便利なパッケージたち
+%==============================================================================
+
+%----- ページ設定 -----
+\usepackage[
+    top=20mm,
+    bottom=20mm,
+    left=20mm,
+    right=20mm
+]{geometry}
+
+%----- フォント設定 -----
+\usepackage[T1]{fontenc}
+\usepackage{newtxtext}
+\usepackage{courier} 
+\usepackage{newtxmath}
+\usepackage{textcomp}
+\usepackage{newtxtt}
+
+%----- 数式関連 -----
+\usepackage{amsmath}
+\usepackage[detect-all]{siunitx}
+
+%----- 図表・画像関連 -----
+\usepackage{graphicx}
+\usepackage{here}
+\usepackage{booktabs}
+\usepackage{float}
+
+%----- ソースコード表示 -----
+\usepackage{listings}
+\lstset{
+    basicstyle=\ttfamily\small,
+    breaklines=true,
+    frame=single,
+    commentstyle={\itshape \color[gray]{0.5}},
+    keywordstyle={\bfseries \color{blue}},
+    stringstyle={\color{red}},
+    showstringspaces=false,
+    numbers=left,
+    numberstyle=\tiny\color[gray]{0.5},
+    captionpos=b
+}
+
+%----- その他便利機能 -----
+\usepackage{hyperref}
+\usepackage{cleveref}
+\crefname{figure}{図}{図}
+\crefname{table}{表}{表}
+\crefname{section}{第}{第}
+\crefname{equation}{式}{式}
+\crefname{listing}{リスト}{リスト}
+
+%==============================================================================
+% ドキュメント情報
+%==============================================================================
+\title{海中工学 第7回課題回答}
+\author{地球総合工学科 \quad B3 \quad 08C23031 \quad 古賀 光一朗}
+\date{\today}
+
+%==============================================================================
+% 本文開始
+%==============================================================================
+\begin{document}
+
+\maketitle
+
+\section{問題1：音響測位装置による位置同定}
+
+水中ロボットの送波器の位置を $(x, z)$ とし、受波器A $(x_A, z_A)$ および受波器B $(x_B, z_B)$ との距離をそれぞれ $d_A, d_B$ とおく。音速 $c$ は一定であるため、到達時間 $t_a, t_b$ を用いて距離は以下のように表される。
+
+$$
+d_A = c t_a, \quad d_B = c t_b
+$$
+
+三平方の定理より、以下の2つの円の方程式が成立する。
+
+$$
+(x - x_A)^2 + (z - z_A)^2 = (c t_a)^2
+$$
+
+$$
+(x - x_B)^2 + (z - z_B)^2 = (c t_b)^2
+$$
+
+これらの方程式を展開して整理する。
+
+$$
+x^2 - 2x_A x + x_A^2 + z^2 - 2z_A z + z_A^2 = (c t_a)^2
+$$
+
+$$
+x^2 - 2x_B x + x_B^2 + z^2 - 2z_B z + z_B^2 = (c t_b)^2
+$$
+
+両式の差をとることで、$x^2$ と $z^2$ の項を消去し、 $x$ と $z$ に関する線形方程式（根軸の方程式）を得る。
+
+$$
+2(x_B - x_A)x + 2(z_B - z_A)z + x_A^2 + z_A^2 - x_B^2 - z_B^2 = c^2 (t_a^2 - t_b^2)
+$$
+
+この方程式と元の円の方程式を連立させることで、水中ロボットの座標 $(x, z)$ を求めることができる。
+
+\section{問題2：DVLを用いた対地速度の計測}
+
+\subsection{海底の移動速度の音波方向成分}
+
+図2に基づき、ビークルを固定して海底が速度 $v_x, v_z$ で移動していると考える。送波角 $\theta$ を用いて、ビークル前側 $v_f$ および後側 $v_a$ における音波方向の速度成分は以下の通りとなる。
+
+$$
+v_f = v_x \sin \theta - v_z \cos \theta
+$$
+
+$$
+v_a = -v_x \sin \theta - v_z \cos \theta
+$$
+
+\subsection{ドップラーシフト周波数の導出}
+
+DVLでは送受波で2回ドップラーシフトを受けるため、計測される周波数差 $f_{df}, f_{da}$ は近似的に以下の式で与えられる。
+
+ビークル前側：
+$$
+f_{df} = \frac{2 v_f}{c} f_s = \frac{2 (v_x \sin \theta - v_z \cos \theta)}{c} f_s \quad \dots \text{①}
+$$
+
+ビークル後側：
+$$
+f_{da} = \frac{2 v_a}{c} f_s = \frac{2 (-v_x \sin \theta - v_z \cos \theta)}{c} f_s \quad \dots \text{②}
+$$
+
+\subsection{水平・鉛直速度の算出}
+
+式①と式②の差および和をとることで、水平速度 $v_x$ および鉛直速度 $v_z$ を求める。
+
+まず、式の差 $(f_{df} - f_{da})$ を計算する。
+
+$$
+f_{df} - f_{da} = \frac{2 f_s}{c} (2 v_x \sin \theta)
+$$
+
+よって、水平速度 $v_x$ は以下のようになる。
+
+$$
+v_x = \frac{c (f_{df} - f_{da})}{4 f_s \sin \theta} \quad \dots \text{③}
+$$
+
+次に、式の和 $(f_{df} + f_{da})$ を計算する。
+
+$$
+f_{df} + f_{da} = \frac{2 f_s}{c} (-2 v_z \cos \theta)
+$$
+
+よって、鉛直速度 $v_z$ は以下のようになる。
+
+$$
+v_z = - \frac{c (f_{df} + f_{da})}{4 f_s \cos \theta} \quad \dots \text{④}
+$$
+
+\end{document}
